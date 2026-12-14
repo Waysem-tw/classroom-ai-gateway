@@ -1,10 +1,12 @@
 # 課堂 AI Gateway
 
-**AI 教學輔助系統：老師用自己的 Anthropic API key，帶全班在課堂上動手用 AI，費用和額度都看得到、管得住。**
+**AI 教學輔助系統：老師用自己的 API key，帶全班在課堂上動手用 AI，費用和額度都看得到、管得住。**
+
+目前支援 Anthropic 的 Claude。
 
 學生打開老師給的連結，輸入學號就能開始問問題、分析資料、做圖表和簡報，不用註冊、不用付費、不用安裝。老師在後台設定每人額度、開放時段與可用模型，上課時即時看每位學生用了多少。適合學校裡會用 Docker 的人架一份，給校內老師共用。
 
-*A self-hosted teaching-support system for hands-on AI lessons: teachers bring their own Anthropic API key, set per-student budgets and opening hours, and follow usage live; students work with Claude in the browser with just a student ID. Runs as a single Docker container. The interface is in Traditional Chinese.*
+*A self-hosted teaching-support system for hands-on AI lessons: teachers bring their own API key, set per-student budgets and opening hours, and follow usage live; students work with AI in the browser with just a student ID. Currently supports Anthropic's Claude. Runs as a single Docker container. The interface is in Traditional Chinese.*
 
 ![學生操作頁](docs/images/student_chat.png)
 
@@ -69,6 +71,7 @@ Anthropic、教育部與個資法都有相關要求。這套系統提供班級�
 
 **目前的限制**
 
+- 模型只支援 Anthropic 的 Claude，其他公司的 API key（例如 OpenAI、Google）還不能用。
 - 建立老師帳號、重設老師密碼要用指令，還沒有網頁的管理者介面（下一版規劃中）。
 - 時區固定為 UTC+8，幣別固定為新台幣。
 - 在一台一般規格的小型伺服器上測過 150 人同時使用，更大規模沒有測過。
