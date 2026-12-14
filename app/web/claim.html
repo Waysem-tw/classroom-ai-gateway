@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>課堂 AI</title>
+<link rel="stylesheet" href="/static/style.css">
+<style>
+  .stack { display: flex; flex-direction: column; gap: 12px; max-width: 360px; }
+  .stack input { width: 100%; }
+  .stack input[type=checkbox] { width: auto; }
+  .sid-chip { display: inline-block; font-weight: 600; letter-spacing: .05em; }
+</style>
+</head>
+<body>
+<main style="max-width:720px">
+  <section class="card" id="form-card">
+    <h1 id="title">課堂 AI</h1>
+    <p class="muted" id="kind-line"></p>
+
+    <!-- 第一步：學號 -->
+    <div id="step1" class="stack">
+      <label>學號<input id="sid" autocomplete="username" autocapitalize="characters" placeholder="例：B11203045"></label>
+      <button class="primary" id="next">下一步</button>
+    </div>
+
+    <!-- 第二步 A：第一次領取 -->
+    <div id="step-new" class="stack hidden">
+      <p>學號 <span class="sid-chip" id="sid-new"></span> 第一次使用這堂課。 <a class="link" data-back>換學號</a></p>
+      <label>班級密碼（老師提供）<input id="pw" autocomplete="off" autocapitalize="characters"></label>
+      <label>設定你的個人密碼（4～6 位數字，下次登入或換裝置時使用）
+        <input id="pin1" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></label>
+      <label>再輸入一次個人密碼<input id="pin2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></label>
+      <div class="notice hidden" id="audit-box">
+        <b>稽核告知</b>：這堂課的老師開啟了稽核，<b>老師看得到你輸入給 AI 的文字</b>。
+        紀錄會在課程結束後一段時間自動刪除；你也可以在聊天頁看到自己的紀錄。
+        <div style="margin-top:8px"><label class="inline"><input type="checkbox" id="ack">我知道了</label></div>
+      </div>
+      <button class="primary" id="go-new">領取</button>
+    </div>
+
+    <!-- 第二步 B：已經領過 -->
+    <div id="step-back" class="stack hidden">
+      <p>歡迎回來，<span class="sid-chip" id="sid-back"></span>。 <a class="link" data-back>換學號</a></p>
+      <label>個人密碼<input id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password"></label>
+      <button class="primary" id="go-back">登入</button>
+      <p class="muted">忘記個人密碼？請找老師重置，再用班級密碼重新領取（額度與對話紀錄都會保留）。</p>
+    </div>
+    <div id="msg" class="msg err"></div>
+  </section>
+
+</main>
+<script src="/static/claim.js"></script>
+</body>
+</html>

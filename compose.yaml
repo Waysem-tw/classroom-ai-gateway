@@ -1,0 +1,21 @@
+# 用法見 docs/install_guide.md
+services:
+  gateway:
+    build: .
+    image: classroom-ai-gateway
+    restart: unless-stopped
+    env_file: .env
+    user: "${GATEWAY_UID:-1000}:${GATEWAY_GID:-1000}"
+    ports:
+      # 預設只有這台主機連得到，由前面的反向代理提供 https
+      - "${GATEWAY_BIND:-127.0.0.1}:${GATEWAY_PORT:-8093}:8000"
+    volumes:
+      - ./data:/data
+      - ./backup:/backup
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true

@@ -1,0 +1,47 @@
+# 單價表（美元）。來源：platform.claude.com 價目頁、code-execution-tool、web-search-tool 頁。部署前請自行核對現行價格。
+# 價格會變：改價時新增一筆、填新的 effective，不要改舊筆；計費依請求當時生效的那筆。
+# token 單價為每百萬 token；match 是模型名稱包含的字串，依序比對，先中先用。
+
+[[model]]
+match = "opus"
+effective = "2026-11-27"
+input = 4.0
+cache_write_5m = 5.0
+cache_write_1h = 8.0
+cache_read = 0.20
+output = 20.0
+
+[[model]]
+match = "sonnet"
+effective = "2026-11-27"
+input = 2.0
+cache_write_5m = 2.5
+cache_write_1h = 4.0
+cache_read = 0.10
+output = 10.0
+
+[[model]]
+match = "haiku"
+effective = "2026-11-27"
+input = 0.10
+cache_write_5m = 0.125
+cache_write_1h = 0.20
+cache_read = 0.01
+output = 0.50
+# 提示長度（含快取讀寫）超過門檻改用以下單價
+long_prompt_threshold = 100000
+long_input = 0.50
+long_cache_write_5m = 0.625
+long_cache_write_1h = 1.0
+long_cache_read = 0.05
+long_output = 2.50
+
+[tools]
+effective = "2026-11-27"
+web_search_per_use = 0.01          # 每 1,000 次 $10；失敗的搜尋不計費
+container_per_hour = 0.05          # 每組織每月 1,550 小時免費
+container_min_seconds = 300        # 每次執行最少計 5 分鐘
+code_exec_reserve_executions = 4   # charge_container = true 時，預扣假設一個請求最多執行幾次
+# 容器時間不向學生扣款、只記錄：usage 沒有容器時間只能估算，照牌價扣佔聊天費用約 80%，
+# 但每組織每月 1,550 小時免費，一般課堂用量遠低於此（50 人 × 10 次 × 5 分鐘 ≈ 42 小時）。改回 true 即照牌價扣。
+charge_container = false

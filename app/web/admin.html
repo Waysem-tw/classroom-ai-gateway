@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>課堂 AI Gateway｜老師後台</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <section id="login" class="card hidden" style="max-width:380px;margin:60px auto">
+    <h1>老師登入</h1>
+    <div class="row" style="flex-direction:column;align-items:stretch">
+      <label>帳號<input id="lg-user" autocomplete="username"></label>
+      <label>密碼<input id="lg-pass" type="password" autocomplete="current-password"></label>
+      <button class="primary" id="lg-btn">登入</button>
+    </div>
+    <div id="lg-msg" class="msg err"></div>
+  </section>
+
+  <section id="app" class="hidden">
+    <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:12px">
+      <h1 style="margin:0">課堂 AI Gateway</h1>
+      <div><span id="me-name" class="muted"></span> <button id="logout">登出</button></div>
+    </div>
+
+    <div class="card" id="pools-card">
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <h2 style="margin:0">我的點數池</h2>
+        <button class="primary" id="new-pool-btn">建立新池</button>
+      </div>
+      <div id="pools"></div>
+    </div>
+
+    <div class="card hidden" id="create-card">
+      <h2>建立新池</h2>
+      <div class="row">
+        <label>名稱<input id="c-name" placeholder="例：週四 AI 實作課" style="width:240px"></label>
+        <label>類型<select id="c-kind">
+          <option value="chat">聊天課（網頁聊天頁）</option>
+        </select></label>
+        <label>總預算（台幣）<input id="c-budget" type="number" min="1" value="500"></label>
+        <label>每人額度（台幣）<input id="c-seat" type="number" min="1" value="20"></label>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <label>可用模型
+          <span>
+            <label class="inline"><input type="checkbox" class="c-model" value="claude-haiku-5-5" checked>Haiku 5.5（最便宜）</label>
+            <label class="inline"><input type="checkbox" class="c-model" value="claude-sonnet-5-5" checked>Sonnet 5.5</label>
+            <label class="inline"><input type="checkbox" class="c-model" value="claude-opus-5-5">Opus 5.5（最貴）</label>
+          </span></label>
+        <label>預設模型（聊天頁預設使用；學生指定沒開放的模型時也改用它）<select id="c-fallback">
+          <option value="claude-haiku-5-5">Haiku 5.5</option>
+          <option value="claude-sonnet-5-5">Sonnet 5.5</option>
+          <option value="claude-opus-5-5">Opus 5.5</option></select></label>
+        <label>思考強度（effort）<select id="c-effort">
+          <option value="">不限制</option><option value="low">low</option><option value="medium">medium</option>
+          <option value="high">high</option></select></label>
+        <label>單次輸出上限（token）<input id="c-cap" type="number" min="1024" max="128000" value="32000"></label>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <label>人數上限<input id="c-max" type="number" min="1" max="500" value="60"></label>
+        <label>內容保存天數<input id="c-ret" type="number" min="7" max="90" value="30"></label>
+        <span class="muted">學生用自己的學號領取，不需要名單；班級密碼會自動產生，建好後在池頁面看得到。</span>
+      </div>
+      <div class="row" style="margin-top:12px" id="c-chat-opts">
+        <label class="inline"><input type="checkbox" id="c-code" checked>程式執行工具（產出圖表、Word、PPT）</label>
+        <label class="inline"><input type="checkbox" id="c-web">網頁搜尋（每次搜尋另計費）</label>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <label class="inline"><input type="checkbox" id="c-audit">稽核：保存學生輸入的文字（學生領取前會看到告知）</label>
+      </div>
+      <div style="margin-top:12px">
+        <div class="muted">開放時段（不設定 = 隨時可用）</div>
+        <div id="c-hours"></div>
+        <button id="c-add-hour" style="margin-top:6px">＋ 加一個時段</button>
+      </div>
+      <div class="row" style="margin-top:16px">
+        <button class="primary" id="c-submit">建立</button>
+        <button id="c-cancel">取消</button>
+      </div>
+      <div id="c-msg" class="msg err"></div>
+    </div>
+
+    <div class="card hidden" id="detail-card">
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <div class="row" style="align-items:center">
+          <h2 style="margin:0" id="d-title"></h2>
+          <span style="display:flex;gap:12px"><button id="d-pause"></button>
+            <button class="danger" id="d-end">結束本池</button></span>
+        </div>
+        <button id="d-back">回到清單</button>
+      </div>
+      <p>領取連結：<code id="d-link"></code> <button id="d-copy">複製</button>
+      </p>
+      <p>班級密碼：<b id="d-pass" style="font-size:1.3rem;letter-spacing:.12em"></b>
+        <button id="d-pass-new">換一組</button> <button id="d-pass-set">自己改</button>
+        <span class="muted">（換密碼不影響已經領取的學生）</span></p>
+      <div class="row">
+        <label>每人額度（台幣）<input id="d-seat" type="number" min="1"></label>
+        <label>總預算（台幣）<input id="d-budget" type="number" min="1"></label>
+        <button id="d-save">更新額度</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <label>課程名稱（學生看得到）<input id="d-name" maxlength="60" style="width:240px"></label>
+        <button id="d-rename">改名稱</button>
+      </div>
+      <div id="d-msg" class="msg"></div>
+      <div id="d-expiry" class="notice hidden" style="margin-top:12px"></div>
+      <div class="row" style="margin-top:12px">
+        <button id="d-report-btn">課後報告</button>
+        <a id="d-exp-usage" class="link">匯出用量 CSV</a>
+        <a id="d-exp-audit" class="link">匯出稽核紀錄 CSV</a>
+        <a id="d-exp-files" class="link">打包學生檔案</a>
+      </div>
+      <div id="d-report" class="hidden" style="margin-top:12px"></div>
+      <div class="stats" style="margin-top:14px">
+        <div>已花費<b id="d-spent"></b></div>
+        <div>進行中預扣<b id="d-res"></b></div>
+        <div>總預算剩餘<b id="d-left"></b></div>
+        <div>已領取人數<b id="d-claimed"></b></div>
+      </div>
+      <div class="muted">每 5 秒自動更新。<span id="d-updated"></span></div>
+      <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>學號</th><th>狀態</th><th class="num">個人額度</th><th class="num">已花費</th><th class="num">剩餘額度</th>
+          <th class="num">請求</th><th class="num">被拒</th><th class="num">錯誤</th><th>最近使用</th><th></th></tr></thead>
+        <tbody id="d-seats"></tbody>
+      </table>
+      </div>
+    </div>
+
+    <div class="card hidden" id="audit-card">
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <h2 style="margin:0" id="a-title"></h2>
+        <button id="a-close">關閉</button>
+      </div>
+      <div id="a-body" style="margin-top:10px"></div>
+    </div>
+
+    <!-- 設定類放最下面：點數池是每天用的，key、匯率、密碼通常只設一次 -->
+    <div class="card">
+      <h2>API key 與匯率</h2>
+      <div class="row">
+        <label>Anthropic API key（只在你的伺服器加密保存，學生看不到）
+          <input id="key-in" type="password" placeholder="sk-ant-..." style="width:340px"></label>
+        <button id="key-btn">驗證並儲存</button>
+        <span id="key-status" class="muted"></span>
+        <button id="key-del" class="hidden">刪除 key</button>
+      </div>
+      <div id="key-msg" class="msg"></div>
+      <div class="row" style="margin-top:12px">
+        <label>匯率（1 美元 = ? 新台幣）<input id="rate-in" type="number" step="0.01" min="1"></label>
+        <button id="rate-btn">儲存匯率</button>
+      </div>
+      <p class="muted">畫面上的台幣金額是依這個匯率換算的。Anthropic 以美元收費，信用卡帳單會因匯率變動與海外刷卡手續費（約 1.5%）而略有差距；想保守一點，可以把手續費算進匯率。改匯率不會改變已經產生的紀錄。</p>
+    </div>
+
+    <div class="card">
+      <h2>改登入密碼</h2>
+      <div class="row">
+        <label>目前的密碼<input id="pw-old" type="password" autocomplete="current-password"></label>
+        <label>新密碼（至少 8 個字）<input id="pw-new" type="password" autocomplete="new-password"></label>
+        <label>再輸入一次新密碼<input id="pw-new2" type="password" autocomplete="new-password"></label>
+        <button id="pw-btn">更改密碼</button>
+      </div>
+      <div id="pw-msg" class="msg"></div>
+      <p class="muted">改好後，其他電腦或手機上的登入會被登出，要用新密碼重新登入；這台不受影響。</p>
+    </div>
+  </section>
+</main>
+<script src="/static/admin.js"></script>
+</body>
+</html>
