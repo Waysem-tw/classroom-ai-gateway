@@ -1,12 +1,12 @@
 # 課堂 AI Gateway
 
-**老師用自己的 Anthropic API key，讓全班在課堂上用 Claude 聊天，費用和額度都看得到、管得住。**
+**AI 教學輔助系統：老師用自己的 Anthropic API key，帶全班在課堂上動手用 AI，費用和額度都看得到、管得住。**
 
-學生打開老師給的連結，輸入學號就能用，不用註冊、不用付費、不用安裝。老師在後台設定每人額度、開放時段與可用模型，上課時即時看每位學生用了多少。適合學校裡會用 Docker 的人架一份，給校內老師共用。
+學生打開老師給的連結，輸入學號就能開始問問題、分析資料、做圖表和簡報，不用註冊、不用付費、不用安裝。老師在後台設定每人額度、開放時段與可用模型，上課時即時看每位學生用了多少。適合學校裡會用 Docker 的人架一份，給校內老師共用。
 
-*A self-hosted gateway for classrooms: teachers bring their own Anthropic API key, set per-student budgets and opening hours, and students chat with Claude in the browser with just a student ID. Runs as a single Docker container. The interface is in Traditional Chinese.*
+*A self-hosted teaching-support system for hands-on AI lessons: teachers bring their own Anthropic API key, set per-student budgets and opening hours, and follow usage live; students work with Claude in the browser with just a student ID. Runs as a single Docker container. The interface is in Traditional Chinese.*
 
-![學生聊天頁](docs/images/student_chat.png)
+![學生操作頁](docs/images/student_chat.png)
 
 ![老師後台](docs/images/teacher_pool.png)
 
